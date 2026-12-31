@@ -4,7 +4,7 @@ function resetWorkspace(){
  linkedId=preparedId=preferred=restoreView=null;views={}
 }
 function sameModel(a,b){
- return b&&Object.keys(info.defaults).every(k=>k==='lengthUnit'||(a[k]??info.defaults[k])===(b[k]??info.defaults[k]))
+ return b&&Object.keys(info.defaults).every(k=>['lengthUnit','repeats'].includes(k)||(a[k]??info.defaults[k])===(b[k]??info.defaults[k]))
 }
 function pop(title,html){
  popup.innerHTML='<div class="modalTop"><strong></strong><button id="dismiss" aria-label="关闭">×</button></div><div class="modalBody">'+html+'<p id="feedback" role="status"></p></div>'

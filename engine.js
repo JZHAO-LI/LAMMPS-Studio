@@ -4,7 +4,7 @@ const {readCatalog,match,folder}=require('./catalog')
 const {domainFor}=require('./domain')
 const cores=runtime.logical
 const {cuts,atomsOf,rise}=require('./crystal')
-const defaults={topRadius:9,bottomRadius:4,argon:0,beamRadius:5,ionEnergy:100,ionSteps:3000,topL:48,bevel:'right',orient:'001',lengthUnit:'angstrom',vz:0,boundaryMode:'expand',padX:30,padY:30,padZ:30,originX:0,originY:0,originZ:0,operation:'scratch',hold:0,unload:100,output:'full',fixed:3,bath:4,newton:15,included:80,nose:3,span:12,potential:'auto',shape:'sphere',base:'block',L:60,W:36,H:22,R:9,h:16,x:17,y:18,gap:4,depth:3,speed:100,down:100,distance:25,sub:'Si',tip:'C',water:0,oxygen:0,peroxide:0,temp:300,dt:0.5,relax:500,every:200,cpu:1}
+const defaults={topRadius:9,bottomRadius:4,argon:0,beamRadius:5,ionEnergy:100,ionSteps:3000,topL:48,bevel:'right',orient:'001',lengthUnit:'angstrom',vz:0,boundaryMode:'expand',padX:30,padY:30,padZ:30,originX:0,originY:0,originZ:0,operation:'scratch',hold:0,unload:100,output:'full',fixed:3,bath:4,newton:15,included:80,nose:3,span:12,potential:'auto',shape:'sphere',base:'block',L:60,W:36,H:22,R:9,h:16,x:17,y:18,gap:4,depth:3,speed:100,down:100,distance:25,sub:'Si',tip:'C',water:0,oxygen:0,peroxide:0,temp:300,dt:0.5,relax:500,every:200,cpu:1,seed:84217,repeats:1}
 const molecules={
  water:[[2,0,0,0],[3,.9572,0,0],[3,-.239,.927,0]],
  oxygen:[[2,-.605,0,0],[2,.605,0,0]],
@@ -41,6 +41,9 @@ function build(input,preview=false){
  const {shape,base,L,W,H,R,h,x,y,gap,depth,speed,down,distance,sub,tip,temp,dt,relax,every,cpu}=p
  check(['block','cylinder','wedge'].includes(base)&&['sphere','cone','frustum','cylinder','block','rounded'].includes(shape)&&[sub,tip].every(m=>typeof m==='string'&&Object.hasOwn(solids,m)),'模型类型无效')
  check([cpu,relax,every,p.water,p.oxygen,p.peroxide].every(Number.isInteger)&&cpu>=1&&cpu<=cores&&every>=1,'检查进程数、步数和分子数，需为整数')
+ check([p.seed,p.repeats].every(Number.isInteger)&&p.seed>=1&&p.repeats>=1&&p.repeats<=100&&p.seed+p.repeats-1<=1e8,'随机种子须为正整数，重复次数须为 1–100 的整数')
+ // Runs of one series use seed, seed+1, … Insertion seeds move in steps of three because three kinds of molecule use adjacent seeds.
+ const reseed=n=>((n-1+3*(p.seed-defaults.seed))%899999999+899999999)%899999999+1
  const rounded=shape==='rounded',frustum=shape==='frustum',beam=p.argon>0,g=profile(p)
  check(beam||!rounded||g.valid,'夹角范围 20–150°，宽度至少 3 Å，圆角半径须小于截面内切圆半径')
  const radius=frustum?Math.max(p.topRadius,p.bottomRadius):R
@@ -94,7 +97,7 @@ function build(input,preview=false){
  let files={},fluid='',expected=0
  for(let [i,k] of Object.keys(molecules).entries())if(p[k]){
   files[k+'.mol']=template(molecules[k],types);expected+=molecules[k].length*p[k]
-  fluid+='molecule '+k+' '+k+'.mol\ncreate_atoms 0 random '+p[k]+' '+(18371+i)+' film mol '+k+' '+(42435+i)+' overlap 2.1 maxtry 200 units box\n'
+  fluid+='molecule '+k+' '+k+'.mol\ncreate_atoms 0 random '+p[k]+' '+reseed(18371+i)+' film mol '+k+' '+reseed(42435+i)+' overlap 2.1 maxtry 200 units box\n'
  }
  if(wet)fluid='region film '+block(2,L-2,2,W-2,H+3,H+Math.max(8,gap))+' units box\n'+fluid+'group liquid subtract all substrate grain\nif "$(count(liquid)) != '+expected+'" then "print ERROR_INSERT" "quit 2"\n'
  const domain=domainFor(p)
@@ -111,7 +114,7 @@ function build(input,preview=false){
   'group grain empty',
   ...(p.argon===1?['create_atoms '+types.length+' single '+[x,y,z].join(' ')+' units box']:[
    'region beam cylinder z '+[x,y,p.beamRadius,z,z+1].join(' ')+' units box',
-   'create_atoms '+types.length+' random '+p.argon+' 67353 beam overlap 3.2 maxtry 200 units box'
+   'create_atoms '+types.length+' random '+p.argon+' '+reseed(67353)+' beam overlap 3.2 maxtry 200 units box'
   ]),
   'group ions type '+types.length,'set group ions charge 1.0',
   'if "$(count(ions)) != '+p.argon+'" then "print ERROR_IONS" "quit 5"'
@@ -144,7 +147,7 @@ function build(input,preview=false){
  'neighbor 2.0 bin','neigh_modify every 1 delay 0 check yes',
  'velocity fixed set 0 0 0','fix lock fixed setforce 0 0 0',
  'compute Tm mobile temp','compute Tb bath temp','compute load '+(beam?'ions':'grain')+' reduce sum fx fy fz',
- 'timestep '+dt*scale,'velocity mobile create '+temp+' 84217 mom yes rot no dist gaussian',
+ 'timestep '+dt*scale,'velocity mobile create '+temp+' '+p.seed+' mom yes rot no dist gaussian',
  'fix integrate freeAtoms nve','fix heat bath nvt temp '+temp+' '+temp+' '+(100*dt*scale),
  'thermo '+Math.min(100,every),'thermo_style custom step c_Tm pe c_load[1] c_load[2] c_load[3] c_Tb','thermo_modify flush yes lost error',
  full?'compute Ep all pe/atom\ncompute Ek all ke/atom\ncompute Sv all stress/atom NULL virial\ncompute Ptm substrate ptm/atom dcub-dhex-fcc-hcp-bcc-sc 0.15 substrate':'',

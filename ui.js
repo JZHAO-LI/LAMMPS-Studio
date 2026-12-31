@@ -52,14 +52,14 @@ function render(n){
  if(n===0)html=geometryPanel()
  if(n===1)html=materialFinder()+group('晶格填充')+(p.argon>0?'':field('tip','磨粒',mats))+field('sub','基底',mats)+field('orient','基底晶向',orientLabels())+'<p id="axes" class="note"></p>'+ '<div id="inventory"></div><details id="phasePanel"><summary>基底晶格原点 · 晶胞分数</summary>'+field('originX','沿 X 平移','a')+field('originY','沿 Y 平移','a')+field('originZ','沿 Z 平移','a')+'<p>各轴范围 0 ≤ 值 &lt; 1。调整原点会改变边界截断与原子数。对默认硅基底可试 X = 0.25，重新填充核对。保持 0 可复现原晶格。</p></details>'+group('离子束抛光')+field('argon','氩离子 Ar⁺','个')+'<p class="note">设为正整数启用法向单脉冲，替代磨粒。设为 0 恢复机械加工。</p>'+(p.argon>0?field('ionEnergy','单离子能量','eV')+field('ionSteps','轰击步数','步')+'<p>基底使用 Tersoff，Ar 碰撞使用 ZBL 短程排斥。电荷标记 +1，不模拟电荷交换或电子阻止。仅供试算。</p>':'')+group('环境分子')+field('water','水 H₂O','个')+field('oxygen','氧气 O₂','个')+field('peroxide','过氧化氢 H₂O₂','个')+'<p>分子随机插入基底上方。含分子时要求覆盖全部元素的 ReaxFF，步长上限 0.25 fs。需自行验证反应适用性。</p>'+group('内置势函数')+'<input type="search" placeholder="搜索材料、化学式或势文件" id="potentialQuery"><p id="potSummary"></p>'+field('potential','参数文件',potentials)+'<details><summary>检索列表与适用说明</summary><div id="potentialList"></div></details>'+'<p id="match" class="note"></p><button class="secondary" id="library">打开材料目录 ↗</button><button class="secondary" id="reload">重新载入材料库</button>' +'<button class="secondary" id="fill">生成并查看原子</button>'
  if(n===2)html=p.argon>0?group('氩离子束 · −Z')+field('x','束心 X')+field('y','束心 Y')+field('gap','入射间隙')+(p.argon>1?field('beamRadius','束斑半径'):'')+'<p>单离子从束心出发，多离子在束斑内随机布置。预弛豫结束后同步沿 −Z 入射。</p>':field('operation','工况',{scratch:'划擦',indent:'压痕 · 保深卸载'})+group('磨粒初始位置')+field('x','中心 X')+field('y','中心 Y')+field('gap','底端间隙')+group('垂直下压　−Z')+field('depth','压入深度')+field('down','下压速度','m/s')+(p.operation==='indent'?group('保深与垂直卸载')+field('hold','保深步数','步')+field('unload','卸载速度','m/s'):group('划擦轨迹　X / Z')+field('distance','X 划擦距离')+field('speed','X 速度','m/s')+field('vz','Z 速度','m/s')+'<p>正值抬升，负值下切，0 为水平划擦。</p>')+'<p class="note" id="path"></p>'
- if(n===3)html=group('CPU 并行计算')+field('cpu','MPI 进程','个')+'<p id="rankHint">'+rankSummary()+'</p>'+(info.mode==='bundled'&&!info.mpi?'<p class="note">多进程需要 Microsoft MPI。安装运行库后从托盘退出并重新启动。 <a href="https://learn.microsoft.com/message-passing-interface/microsoft-mpi" target="_blank" rel="noopener noreferrer">Microsoft MPI ↗</a></p>':'')+group('积分与输出')+field('temp','目标温度','K')+field('dt','时间步长','fs')+field('relax','预弛豫','步')+field('every','轨迹间隔','步')+field('output','轨迹内容',{full:'完整分析',light:'精简坐标与力'})+'<p>完整模式输出速度、动能、势能、维里应力及 PTM 晶体结构，文件更大。反应体系同时输出键级。</p>'+'<p class="note" id="estimate"></p><p>固定层静止，恒温层 NVT，牛顿层和环境分子 NVE。磨粒按指定位移刚性运动，三向非周期。当前为试算模板。</p><button class="secondary" id="export">仅导出求解文件</button>'
+ if(n===3)html=group('CPU 并行计算')+field('cpu','MPI 进程','个')+'<p id="rankHint">'+rankSummary()+'</p>'+(info.mode==='bundled'&&!info.mpi?'<p class="note">多进程需要 Microsoft MPI。安装运行库后从托盘退出并重新启动。 <a href="https://learn.microsoft.com/message-passing-interface/microsoft-mpi" target="_blank" rel="noopener noreferrer">Microsoft MPI ↗</a></p>':'')+group('积分与输出')+field('temp','目标温度','K')+field('dt','时间步长','fs')+field('relax','预弛豫','步')+field('every','轨迹间隔','步')+field('output','轨迹内容',{full:'完整分析',light:'精简坐标与力'})+'<p>完整模式输出速度、动能、势能、维里应力及 PTM 晶体结构，文件更大。反应体系同时输出键级。</p>'+'<p class="note" id="estimate"></p>'+group('随机种子与重复计算')+field('seed','起始随机种子','')+field('repeats','重复次数','次')+'<p class="note" id="seedNote"></p>'+'<p>固定层静止，恒温层 NVT，牛顿层和环境分子 NVE。磨粒按指定位移刚性运动，三向非周期。当前为试算模板。</p><button class="secondary" id="export">仅导出求解文件</button>'
  if(n===4)html=group('求解计划')+'<p class="note" id="estimate"></p><p id="domainCheck"></p>'+group('运行监控')+'<p id="progress"></p><progress id="bar" max="1"></progress><p id="elapsed"></p><p id="initialWarning"></p><p id="diagnosis"></p><pre id="log"></pre><button id="lastFiles" class="secondary">打开任务目录 ↗</button><button class="secondary" id="toResults">查看结果分析 →</button><button id="clearResult" class="secondary danger">清除 / 恢复计算结果</button>'
  $('fields').innerHTML=html
  $('fields').querySelectorAll('select:not(.searchInput),input:not(#targetN):not(#potentialQuery):not(.searchInput)').forEach(node=>node.oninput=()=>{
   const k=node.id,val=node.tagName==='SELECT'?node.value:node.valueAsNumber*lengthFactor(k)
   if(typeof val==='number'&&(!Number.isFinite(val)||k!=='vz'&&val<0)){node.setCustomValidity(uiText('请输入非负数'));node.reportValidity();$('next').disabled=true;warn('请补全参数');return}
   node.setCustomValidity('');if(p[k]===val)return
-  if(k!=='lengthUnit'&&!allowEdit(()=>{node.value=node.tagName==='SELECT'?val:val/lengthFactor(k);node.dispatchEvent(new Event('input'))})){node.value=node.tagName==='SELECT'?p[k]:shown(k);return}
+  if(!['lengthUnit','repeats'].includes(k)&&!allowEdit(()=>{node.value=node.tagName==='SELECT'?val:val/lengthFactor(k);node.dispatchEvent(new Event('input'))})){node.value=node.tagName==='SELECT'?p[k]:shown(k);return}
   const wasBeam=p.argon>0
   p[k]=val
   if(k==='argon'&&val>0){p.dt=Math.min(p.dt,.1);p.gap=Math.max(p.gap,4)}
@@ -120,17 +120,22 @@ async function update(){
   let d=await api('script',p);if(id!==revision)return
   plan=d
   if($('match'))$('match').textContent=d.name+(d.available?' · 已找到':' · 文件缺失')+'。'+(info.catalog.potentials.find(t=>t.file===d.name)?.note||'')
-  if($('estimate'))$('estimate').textContent=d.name+'　共 '+d.total.toLocaleString()+' 步，预计模拟时长 '+ +(d.total*p.dt/1000).toFixed(5)+' ps。'
+  if($('seedNote'))$('seedNote').textContent=seedText()
+  if($('estimate'))$('estimate').textContent=d.name+'　共 '+d.total.toLocaleString()+' 步，预计模拟时长 '+ +(d.total*p.dt/1000).toFixed(5)+' ps。'+(p.repeats>1?'依次计算 '+p.repeats+' 次。':'')
   if(!d.available)warn('未找到势函数文件')
  }catch(e){if(id!==revision)return;warn(e);if($('match'))$('match').textContent=e.message;if($('estimate'))$('estimate').textContent='参数待修正'}
  paint()
 }
+function seedText(){
+ return p.repeats>1?'依次计算 '+p.repeats+' 次，种子为 '+p.seed+' 至 '+(p.seed+p.repeats-1)+'。各次只有初始热运动速度不同，用于求平均值与误差。':'种子决定原子的初始热运动速度。同一种子、单进程可复现同一结果。重复次数大于 1 时自动依次改变种子。'
+}
 const states={idle:'就绪',running:'计算中',done:'已完成',error:'计算失败',stopped:'已停止',exported:'已导出'}
+function seriesText(){return job.series?'重复 '+job.series.index+' / '+job.series.count+' · ':''}
 function rankSummary(){return info.mpi?'MS-MPI · '+info.cores+' 个可用进程 · 1 thread / rank':'单进程 · 1 thread'}
 function paint(){
  if($('rankHint')){$('rankHint').textContent=rankSummary()+ (info.mpiError?' · '+info.mpiError:'');$('cpu').max=info.cores;$('cpu').min=1;$('cpu').step=1}
  $('state').textContent='●　'+(states[job.state]||'就绪')
- $('status').textContent=busy?(job.mode==='fill'?'正在填充原子':job.stage+' · '+job.step+' / '+job.total+' 步'):cloud?'已生成 '+cloud.count.toLocaleString()+' 个原子':''
+ $('status').textContent=busy?(job.mode==='fill'?'正在填充原子':seriesText()+job.stage+' · '+job.step+' / '+job.total+' 步'):cloud?'已生成 '+cloud.count.toLocaleString()+' 个原子':''
  $('next').textContent=page<4?'下一步　'+steps[page+1]+'　→':page===5?'返回计算':busy?'停止计算':'▶　开始计算'
  $('next').classList.toggle('stop',page===4&&busy)
  $('next').disabled=page===4&&(busy?!!(job.stopping||job.diagnosing):!plan?.available||!info.ready)
@@ -151,7 +156,7 @@ function paint(){
  }
  if($('export'))$('export').disabled=busy||!plan?.available
  if(page!==4)return
- $('progress').textContent=(states[job.state]||'就绪')+'　'+(job.mode==='fill'?'原子填充':job.mode==='export'?'导出':job.stage||'暂无任务')
+ $('progress').textContent=(states[job.state]||'就绪')+'　'+(job.mode==='fill'?'原子填充':job.mode==='export'?'导出':seriesText()+(job.stage||'暂无任务'))
  if(busy&&(!job.step||job.mode==='fill'))$('bar').removeAttribute('value');else $('bar').value=job.state==='done'||job.state==='exported'?1:job.step/job.total||0
  $('elapsed').textContent=job.start?(((job.end||Date.now())-job.start)/1000).toFixed(1)+' s　·　'+job.cpu+' 进程　'+(job.mode==='run'?job.step+' / '+job.total+' 步':'')+(job.layers?'　固定 / 恒温 / 牛顿　'+job.layers.join(' / '):''):''
  if(job.temp!=null)$('elapsed').textContent+='　可动区 '+job.temp.toFixed(1)+' K · 恒温层 '+job.bathTemp.toFixed(1)+' K'

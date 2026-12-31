@@ -1,12 +1,13 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{spawn}=require('child_process')
-const {build,defaults}=require('./engine'),runtime=require('./runtime')
+const {build,defaults,normalize}=require('./engine'),runtime=require('./runtime')
 const {history,frame,parseFrame,exportStats,auditIds}=require('./results')
 const {readCatalog,folder}=require('./catalog')
 const home=process.env.STUDIO_TEST_RUNS||path.join(__dirname,'runs'),host='127.0.0.1:'+runtime.port,options={windowsHide:true}
 fs.mkdirSync(home,{recursive:true})
 const storage=require('./storage'),locked=new Set()
 let job={state:'idle',log:'',step:0},child
-function launch(p,mode){
+// A series runs one job at a time. repeat.json marks the folders that belong together.
+function launch(p,mode,series){
  if(child)throw Error('已有任务在运行')
  const preview=mode==='fill',b=build(p,preview)
  const solver=mode==='export'?runtime.current():runtime.requireSolver(runtime.capabilities(b.script),p.cpu)
@@ -14,10 +15,12 @@ function launch(p,mode){
  if(!preview&&!fs.existsSync(b.source))throw Error('找不到 '+b.source)
  const id=new Date().toISOString().replace(/[:.]/g,'-')+'_'+mode,cwd=path.join(home,id)
  fs.mkdirSync(cwd)
+ if(mode==='run'&&!series&&normalize(p).repeats>1)series={group:id,index:1,count:p.repeats}
+ if(series)fs.writeFileSync(path.join(cwd,'repeat.json'),JSON.stringify({...series,seed:normalize(p).seed},null,2))
  for(let [k,v] of Object.entries({...b.files,'in.scratch':b.script,'project.json':JSON.stringify(p,null,2)}))fs.writeFileSync(path.join(cwd,k),v)
  if(mode!=='export')fs.writeFileSync(path.join(cwd,'solver.json'),JSON.stringify({studio:runtime.publicInfo().versionStudio,mode:solver.mode,version:solver.version,features:solver.features,exeSHA256:solver.sha256,mpiProcesses:p.cpu},null,2))
  if(!preview)fs.copyFileSync(b.source,path.join(cwd,b.name))
- job={id,cwd,model:p,cpu:p.cpu,relax:p.relax,nz:b.nz,state:mode==='export'?'exported':'running',mode,total:b.total,types:b.types,stage:'初始化',step:0,log:'',start:Date.now()}
+ job={id,cwd,series,model:p,cpu:p.cpu,relax:p.relax,nz:b.nz,state:mode==='export'?'exported':'running',mode,total:b.total,types:b.types,stage:'初始化',step:0,log:'',start:Date.now()}
  if(mode==='export'){job.end=job.start;return}
  const args=['-nonbuf','-in','in.scratch']
  child=spawn(p.cpu===1?lmp:mpi,p.cpu===1?args:['-n',String(p.cpu),lmp,...args],{...options,cwd,env:runtime.environment(solver)})
@@ -64,6 +67,11 @@ function launch(p,mode){
   }
   child=null
   job.state=state
+  if(state==='done'&&series&&series.index<series.count){
+   try{launch({...p,seed:normalize(p).seed+1},mode,{...series,index:series.index+1})}
+   catch(e){job.state='error';job.error='重复 '+(series.index+1)+' 未能启动 · '+e.message}
+   return
+  }
   if(job.state==='error')job.log+='\n退出码 '+code+' · 请检查上方报错和任务目录中的 log.lammps。'
  })
 }
@@ -133,6 +141,7 @@ const server=http.createServer(async(req,res)=>{
    }finally{locked.delete(p.id)}
   }
   if(url==='/history')return send(history(home))
+  if(url==='/repeats')return send(require('./repeats').members(home,p.id))
   if(url==='/loads')return send(await require('./loads').readLoads(home,p))
   if(url==='/atomCSV')return send(await frame(home,p,true))
   if(url==='/csv')return send(await exportStats(home,p,()=>res.destroyed))
