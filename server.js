@@ -142,6 +142,7 @@ const server=http.createServer(async(req,res)=>{
   }
   if(url==='/history')return send(history(home))
   if(url==='/repeats')return send(require('./repeats').members(home,p.id))
+  if(url==='/loadStats')return send(await require('./statistics').loadStats(home,p))
   if(url==='/loads')return send(await require('./loads').readLoads(home,p))
   if(url==='/atomCSV')return send(await frame(home,p,true))
   if(url==='/csv')return send(await exportStats(home,p,()=>res.destroyed))
