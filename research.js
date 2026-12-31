@@ -10,7 +10,6 @@ const modules={
  thermal:['温度与能量',{temperature:'邻域温度',pe:'原子势能',ke:'原子动能',total:'动能 + 势能'}]
 }
 const phases=['未匹配','FCC','HCP','BCC','ICO','SC','立方金刚石型','六方金刚石型','石墨烯']
-const palette=['#8492a8','#3b93c7','#eda339','#dd505e','#0a9c88','#9057ca','#2561d5','#cc5c98','#b89a39','#76524a','#2ca1b4','#a65ad4']
 function catText(field,k){
  if(field==='phase')return phases[k]||'未匹配'
  if(field==='transition')return phases[Math.floor(k/10)]+' → '+phases[k%10]
@@ -20,9 +19,10 @@ function catText(field,k){
 }
 function valueColor(v,stats){
  if(v==null)return '#93a5b8'
+ const {palette}=StudioColors
  if(stats.categorical)return palette[((v%palette.length)+palette.length)%palette.length]
  const [lo,hi]=stats.range,t=hi===lo?.5:Math.min(1,Math.max(0,(v-lo)/(hi-lo)))
- return 'hsl('+(222-222*t)+',78%,48%)'
+ return StudioColors.at(t)
 }
 function pickMode(){
  return '<div id="moduleBar"><span>分析工具</span><select id="module">'+[['材料去向与运动','removal','pile','displacement'],['微观结构与损伤','coord','structure','damage'],['力学与热学','strain','stress','thermal']].map(([name,...keys])=>'<optgroup label="'+name+'">'+keys.map(k=>'<option value="'+k+'">'+modules[k][0]+'</option>').join('')+'</optgroup>').join('')+'</select><small id="moduleUnit"></small></div>'
@@ -100,6 +100,7 @@ function researchStats(d,opt){
  }
  $('numbers').innerHTML=lines
  const bar=$('numbers').querySelector('.scaleBar'),paint=display.paint
+ if(bar)bar.style.background=StudioColors.css
  if(bar&&paint?.mode==='gradient')bar.style.background='linear-gradient(90deg,'+paint.low+','+paint.high+')'
  if(bar&&paint?.mode==='flat')bar.hidden=true
  $('meaning').textContent=s.framesource==='reconstructed'?'基于保存坐标重算。':s.categorical?'各类别数量为类别筛选前统计。':'色标可在“剖切与色标”中固定。'

@@ -69,7 +69,7 @@ details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}summar
 #research .row input[type=number]:not(:only-of-type){width:28%}
 #research .toggle{margin:11px 0}
 #research details{margin-bottom:12px}
-.scaleBar{height:10px;background:linear-gradient(90deg,#1851de,#03b7f1,#1de249,#e8dc19,#e32718);border-radius:3px}
+.scaleBar{height:10px;border-radius:3px}
 .depthBar{background:linear-gradient(to right,#ffd7bd var(--pct),#eef3f8 var(--pct));padding:3px 5px}
 #numbers>div{gap:4px}#numbers span{overflow-wrap:anywhere}
 #metrics{min-height:100px;flex-shrink:0}

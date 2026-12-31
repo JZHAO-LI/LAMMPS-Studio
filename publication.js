@@ -1,5 +1,5 @@
 let paints={}
-const initialPaint={mode:'auto',split:false,loose:'#e3a01b',hit:'#d84141',alpha:100,custom:false,base:'#7894af',baseAlpha:22,tool:'#334967',toolAlpha:100,toolCustom:false,low:'#1947ce',high:'#e63424',categories:{}}
+const initialPaint={mode:'auto',split:false,loose:'#e3a01b',hit:'#d84141',alpha:100,custom:false,base:'#7894af',baseAlpha:22,tool:'#334967',toolAlpha:100,toolCustom:false,low:'#001e96',high:'#ffe100',categories:{}}
 const paintKey=()=>($('module')?.value||'removal')+'_'+($('field')?.value||'')
 function getPaint(){return paints[paintKey()]??=structuredClone(initialPaint)}
 function safePaints(input){

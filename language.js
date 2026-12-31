@@ -784,6 +784,7 @@ const english={
  "抽样": "sampled",
  "蓝": "Blue",
  "红": "Red",
+ "黄": "Yellow",
  "轨迹视图": "Trajectory",
  "选择已计算的任务以查看轨迹": "Select a job to view its trajectory",
  "均值": "Mean",

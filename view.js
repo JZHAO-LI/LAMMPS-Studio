@@ -104,7 +104,7 @@ function draw(output={}){
    ctx.globalAlpha=paint?(selected?paint.alpha:l===4?paint.toolAlpha:substrate&&(display.active||paint.custom||paint.baseAlpha!==22)?paint.baseAlpha:display.active?22:100)/100:1
    if(!ctx.globalAlpha)continue
    let r=Math.max(.7,k*display.size*({Si:1.04,C:.69,O:.62,H:.37}[e]||.9))
-   ctx.beginPath();ctx.arc(i,j,r,0,7);ctx.fillStyle=selected?(!resultMode?'#de2c3b':display.scientific?painted(value,data.stats):display.split&&value===2?paint.loose:display.highlight):paint?.custom&&substrate?paint.base:paint?.toolCustom&&l===4?paint.tool:(display.color==='layer'?layerColors[l]:display.color==='force'?'hsl('+(220-220*f/max)+',78%,52%)':colors[e])||'#6888ad';ctx.fill();ctx.strokeStyle='#ffffff77';ctx.lineWidth=.55;ctx.stroke()
+   ctx.beginPath();ctx.arc(i,j,r,0,7);ctx.fillStyle=selected?(!resultMode?'#de2c3b':display.scientific?painted(value,data.stats):display.split&&value===2?paint.loose:display.highlight):paint?.custom&&substrate?paint.base:paint?.toolCustom&&l===4?paint.tool:(display.color==='layer'?layerColors[l]:display.color==='force'?StudioColors.at(f/max):colors[e])||'#6888ad';ctx.fill();ctx.strokeStyle='#ffffff77';ctx.lineWidth=.55;ctx.stroke()
    if(r>3){ctx.beginPath();ctx.arc(i-r*.3,j-r*.32,r*.25,0,7);ctx.fillStyle='#ffffff70';ctx.fill()}
   }
   ctx.globalAlpha=1
@@ -136,7 +136,7 @@ function draw(output={}){
    }
   }
   $('label').textContent=(resultMode?'步 '+data.step+'　':'')+data.count.toLocaleString()+' 原子'+(data.count>data.atoms.length?' · 抽样':'')
-  $('legend').innerHTML=resultMode&&display.split?'<span style="color:'+paint.hit+'">● 与磨粒相连</span>　<span style="color:'+paint.loose+'">● 未连磨粒</span>':resultMode&&display.scientific?'选中 '+data.stats.selected+' 个基底原子':resultMode&&display.active?'<span style="color:'+display.highlight+'">●</span> 选中 '+data.stats.selected+' 个基底原子':display.color==='force'?'力幅值　蓝 0 → 红 '+qty('force',MDUnits.forceNn(max,data.real),4):display.color==='layer'?layerNames.map((e,i)=>'<span style="color:'+layerColors[i]+'">● '+e+'</span>').join('　'):[...new Set(data.atoms.map(t=>t[3]))].map(e=>'<span style="color:'+(colors[e]||'#6888ad')+'">● '+e+'</span>').join('　')
+  $('legend').innerHTML=resultMode&&display.split?'<span style="color:'+paint.hit+'">● 与磨粒相连</span>　<span style="color:'+paint.loose+'">● 未连磨粒</span>':resultMode&&display.scientific?'选中 '+data.stats.selected+' 个基底原子':resultMode&&display.active?'<span style="color:'+display.highlight+'">●</span> 选中 '+data.stats.selected+' 个基底原子':display.color==='force'?'力幅值　蓝 0 → 黄 '+qty('force',MDUnits.forceNn(max,data.real),4):display.color==='layer'?layerNames.map((e,i)=>'<span style="color:'+layerColors[i]+'">● '+e+'</span>').join('　'):[...new Set(data.atoms.map(t=>t[3]))].map(e=>'<span style="color:'+(colors[e]||'#6888ad')+'">● '+e+'</span>').join('　')
  }else if(resultMode){
   $('label').textContent='轨迹视图';$('legend').textContent=''
   ctx.fillStyle='#526881';ctx.textAlign='center';ctx.font='15px Microsoft YaHei';ctx.fillText('选择已计算的任务以查看轨迹',w/2,v/2)
@@ -171,7 +171,7 @@ function draw(output={}){
  }
  if(target&&!output.axes)return
  const O=[55,v-49]
- ;[[c,s*b,'#da5655','X'],[s,-c*b,'#168775','Y'],[0,-a,'#2564ca','Z']].forEach(([i,j,col,t])=>{if(Math.hypot(i,j)>.1)arrow(O,[O[0]+34*i,O[1]+34*j],col,t)})
+ ;[[c,s*b,StudioColors.axes.x,'X'],[s,-c*b,StudioColors.axes.y,'Y'],[0,-a,StudioColors.axes.z,'Z']].forEach(([i,j,col,t])=>{if(Math.hypot(i,j)>.1)arrow(O,[O[0]+34*i,O[1]+34*j],col,t)})
  if(!resultMode&&!data){
   $('label').textContent='初始位置　/　正交投影'
   $('legend').innerHTML=[4,3,2,1].map(i=>'<span style="color:'+layerColors[i]+'">● '+layerNames[i]+'</span>').join('　')
