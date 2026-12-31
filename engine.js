@@ -4,7 +4,7 @@ const {readCatalog,match,folder}=require('./catalog')
 const {domainFor}=require('./domain')
 const cores=runtime.logical
 const {cuts,atomsOf,rise}=require('./crystal')
-const defaults={topRadius:9,bottomRadius:4,argon:0,beamRadius:5,ionEnergy:100,ionSteps:3000,topL:48,bevel:'right',orient:'001',lengthUnit:'angstrom',vz:0,boundaryMode:'expand',padX:30,padY:30,padZ:30,originX:0,originY:0,originZ:0,operation:'scratch',hold:0,unload:100,output:'full',fixed:3,bath:4,newton:15,included:80,nose:3,span:12,potential:'auto',shape:'sphere',base:'block',L:60,W:36,H:22,R:9,h:16,x:17,y:18,gap:4,depth:3,speed:100,down:100,distance:25,sub:'Si',tip:'C',water:0,oxygen:0,peroxide:0,temp:300,dt:0.5,relax:500,every:200,cpu:1,seed:84217,repeats:1}
+const defaults={device:'cpu',platform:'auto',topRadius:9,bottomRadius:4,argon:0,beamRadius:5,ionEnergy:100,ionSteps:3000,topL:48,bevel:'right',orient:'001',lengthUnit:'angstrom',vz:0,boundaryMode:'expand',padX:30,padY:30,padZ:30,originX:0,originY:0,originZ:0,operation:'scratch',hold:0,unload:100,output:'full',fixed:3,bath:4,newton:15,included:80,nose:3,span:12,potential:'auto',shape:'sphere',base:'block',L:60,W:36,H:22,R:9,h:16,x:17,y:18,gap:4,depth:3,speed:100,down:100,distance:25,sub:'Si',tip:'C',water:0,oxygen:0,peroxide:0,temp:300,dt:0.5,relax:500,every:200,cpu:1,seed:84217,repeats:1}
 const molecules={
  water:[[2,0,0,0],[3,.9572,0,0],[3,-.239,.927,0]],
  oxygen:[[2,-.605,0,0],[2,.605,0,0]],
@@ -95,7 +95,11 @@ function build(input,preview=false){
   types.push('Ar')
  }
  check(preview||pot,'没有覆盖 '+types.join('/')+' 的匹配势，请更换或添加势文件。仍可预览结构。')
- const reactive=wet||pot?.style==='reaxff'
+ const reactive=wet||pot?.style==='reaxff',gpu=p.device==='gpu'
+ check(['cpu','gpu'].includes(p.device),'请选择计算设备')
+ check(['auto','0','1','2','3'].includes(p.platform),'请选择显卡平台')
+ check(!gpu||!reactive,'ReaxFF 没有 GPU 版本，请改用 CPU')
+ check(!gpu||!beam,'离子束模板未支持 GPU，请改用 CPU')
  check(preview||!reactive||dt<=.25,'反应体系步长需 ≤ 0.25 fs')
  const name=pot?.file||'',source=path.join(folder,name)
  const z=H+gap,top=z+(shape==='sphere'?2*R:h)
@@ -134,6 +138,8 @@ function build(input,preview=false){
  const lines=[
  '# LAMMPS Studio | nominal dimensions in Angstrom',
  'units '+(reactive?'real':'metal'),'atom_style '+(reactive||beam?'charge':'atomic'),'boundary '+domain.flags,
+ // Only the pair forces move to the GPU. Hybrid styles need neighbour lists built on the CPU.
+ ...(gpu&&!preview?['package gpu 1 pair/only on'+(pot.style==='eam/alloy'&&pot.rigid?.some(e=>types.includes(e))?' neigh no':'')+(p.platform==='auto'?'':' platform '+p.platform),'suffix gpu']:[]),
  'region domain '+block(...domain.bounds.flat())+' units box','create_box '+types.length+' domain',
  ...types.map((e,i)=>'mass '+(i+1)+' '+catalog.mass[e]),
  region,sample,...ionSource,

@@ -9,7 +9,7 @@ const guide=`你是 LAMMPS Studio 内置助手。用用户的语言简洁回答�
 geometry 几何：base=block/cylinder/wedge，L,W,H，斜面 topL 和 bevel。固定层 fixed、恒温层 bath、牛顿层 newton 高度总和=H。shape=sphere 球、cone 锥、frustum 圆台(topRadius上底，bottomRadius接触端)、cylinder 柱、block 方柱、rounded 单圆角四边形(included夹角度数、nose圆角半径、span拉伸宽)。R 是半径或方柱半边，h 高度。boundaryMode=expand/fixed 及 padX/Y/Z 单侧余量。所有内部长度均 Å，1 nm=10 Å。lengthUnit 仅为编辑器显示，不能把层数直接填作 Å。
 materials 材料：sub 基底，tip 磨粒，orient 为晶向代码，originX/Y/Z 为晶胞分数。potential=auto 或目录内文件。water/oxygen/peroxide 是分子数，需匹配 ReaxFF，dt≤0.25 fs。argon 为单脉冲 Ar+ 数，正值替代磨粒，真空，沿 -Z，ionEnergy eV、ionSteps、beamRadius，gap≥4 Å、dt≤0.1 fs。仅 Tersoff+ZBL 试算，无电子阻止。fill=实际填充检查原子数。
 motion 定位：operation=scratch 划擦或 indent 压痕。x,y中心，gap间隙、depth深度、down下压速度、speed水平速度、vz垂向速度(负值向下)、distance水平距离、hold保深步数、unload卸载速度。速度 m/s。磨粒扫掠范围不得超出基底。
-solver 求解：cpu 为 MPI 进程数，temp K，dt fs，relax 预弛豫步数，every 轨迹间隔步数，output=full 完整或 light 精简。减小 every 会增大文件。单帧读取上限256 MiB。export 导出输入，run 开始计算，仅当用户明确要求时使用。compute 运行监控：可根据阶段、步数、温度和错误分类解释。save 打开另存工程对话框。
+solver 求解：cpu 为 MPI 进程数，device=gpu 用显卡算受力（实验性，仅 Tersoff 和铜），platform 为显卡平台编号，seed 起始随机种子，repeats 重复次数，temp K，dt fs，relax 预弛豫步数，every 轨迹间隔步数，output=full 完整或 light 精简。减小 every 会增大文件。单帧读取上限256 MiB。export 导出输入，run 开始计算，仅当用户明确要求时使用。compute 运行监控：可根据阶段、步数、温度和错误分类解释。save 打开另存工程对话框。
 results 结果：仅处理用户当前选中的结果。analyze 设置一个模块和筛选。frame 从1起或 -1 末帧，reference 从1起。字段内部单位 Å、Å²、Å³、GPa、K、eV、度、应变比。removal 可 heightOn + low < ΔZ ≤ high，ref=model原表面/initial初始最高/zero绝对Z；graphOn+category 为按固定层连接性区分脱落 detached、粘磨粒 attached、游离 loose、未脱落 bulk，距离或键级。高于表面不等于已脱落。pile 堆积与流动；displacement 位移；coord 配位数；structure 晶向和相变（PTM 未匹配不代表非晶）；damage 亚表面损伤（P95 不是连续损伤厚度）；strain 局部应变；stress 维里应力；thermal 邻域温度和能量。from/to 用于连续量或配位数。style 只改变显示，hit 高亮、baseColor 未选中、baseAlpha 不透明度0–100、size 原子倍率0.2–2。units 为结果显示单位组。plot 载荷曲线；atomCSV 当前基底，statsCSV 全帧统计，publication 打开 TIFF 或动画窗口。无结果时提示选中计算任务。结果是预览建议，最终由本机检查。所有操作必须来自工具定义，不能捏造其它字段。`
 const modes={removal:[],pile:['pile','flow','rise'],displacement:['length','dx','dy','dz','lateral'],coord:['cn','deltaCN'],structure:['phase','transition','rmsd','a100','a110','a111'],damage:['coordDamage','local','shear'],strain:['shear','vol','d2','local','exx','eyy','ezz','exy','exz','eyz'],stress:['mises','pressure','xx','yy','zz','xy','xz','yz'],thermal:['temperature','pe','ke','total']}
 const choice=(...values)=>({type:'string',enum:values})
@@ -31,7 +31,7 @@ function schema(catalog){
  const patch={...Object.fromEntries(Object.entries(defaults).filter(([,v])=>typeof v==='number').map(([k])=>[k,num(k==='vz'?-1e8:0)])),
   sub:solids,tip:solids,potential:choice('auto',...catalog.potentials.filter(t=>t.available).map(t=>t.file)),
   operation:choice('scratch','indent'),shape:choice('sphere','cylinder','block','rounded','cone','frustum'),base:choice('block','wedge','cylinder'),
-  bevel:choice('left','right'),orient:choice(...Object.keys(cuts)),boundaryMode:choice('expand','fixed'),lengthUnit:choice('angstrom','planes'),output:choice('full','light')}
+  bevel:choice('left','right'),orient:choice(...Object.keys(cuts)),boundaryMode:choice('expand','fixed'),lengthUnit:choice('angstrom','planes'),output:choice('full','light'),device:choice('cpu','gpu'),platform:choice('auto','0','1','2','3')}
  return obj({
   action:choice('edit','fill','export','run','go','analyze','style','plot','atomCSV','statsCSV','publication','save'),
   page:choice('geometry','materials','motion','solver','compute','results'),

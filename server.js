@@ -18,9 +18,9 @@ function launch(p,mode,series){
  if(mode==='run'&&!series&&normalize(p).repeats>1)series={group:id,index:1,count:p.repeats}
  if(series)fs.writeFileSync(path.join(cwd,'repeat.json'),JSON.stringify({...series,seed:normalize(p).seed},null,2))
  for(let [k,v] of Object.entries({...b.files,'in.scratch':b.script,'project.json':JSON.stringify(p,null,2)}))fs.writeFileSync(path.join(cwd,k),v)
- if(mode!=='export')fs.writeFileSync(path.join(cwd,'solver.json'),JSON.stringify({studio:runtime.publicInfo().versionStudio,mode:solver.mode,version:solver.version,features:solver.features,exeSHA256:solver.sha256,mpiProcesses:p.cpu},null,2))
+ if(mode!=='export')fs.writeFileSync(path.join(cwd,'solver.json'),JSON.stringify({studio:runtime.publicInfo().versionStudio,mode:solver.mode,version:solver.version,features:solver.features,exeSHA256:solver.sha256,mpiProcesses:p.cpu,device:p.device},null,2))
  if(!preview)fs.copyFileSync(b.source,path.join(cwd,b.name))
- job={id,cwd,series,model:p,cpu:p.cpu,relax:p.relax,nz:b.nz,state:mode==='export'?'exported':'running',mode,total:b.total,types:b.types,stage:'初始化',step:0,log:'',start:Date.now()}
+ job={id,cwd,series,model:p,cpu:p.cpu,device:p.device,relax:p.relax,nz:b.nz,state:mode==='export'?'exported':'running',mode,total:b.total,types:b.types,stage:'初始化',step:0,log:'',start:Date.now()}
  if(mode==='export'){job.end=job.start;return}
  const args=['-nonbuf','-in','in.scratch']
  child=spawn(p.cpu===1?lmp:mpi,p.cpu===1?args:['-n',String(p.cpu),lmp,...args],{...options,cwd,env:runtime.environment(solver)})
@@ -29,7 +29,7 @@ function launch(p,mode,series){
   out.write(chunk);job.log=(job.log+chunk).slice(-4500)
   const rows=(rest+chunk).split('\n');rest=rows.pop()
   for(const line of rows){
-   if(line.includes('ERROR')&&!job.error)job.error=({ERROR_IONS:'氩离子插入不足，请扩大束斑或减少离子数',ERROR_EMPTY_TOOL:'磨粒内没有原子，请调整尺寸和位置',ERROR_EMPTY_LAYER:'分层内原子不足，请增大层厚或调整分层边界',ERROR_INSERT:'分子插入数量不足，请降低分子数或增加空间'})[line.trim()]||line.trim()
+   if(line.includes('ERROR')&&!job.error)job.error=({ERROR_IONS:'氩离子插入不足，请扩大束斑或减少离子数',ERROR_EMPTY_TOOL:'磨粒内没有原子，请调整尺寸和位置',ERROR_EMPTY_LAYER:'分层内原子不足，请增大层厚或调整分层边界',ERROR_INSERT:'分子插入数量不足，请降低分子数或增加空间'})[line.trim()]||(line.includes('device supports single precision only')?'所选显卡不支持双精度，请在求解设置中改选显卡平台':line.trim())
    if(line.startsWith('LAYERS '))job.layers=line.trim().split(/\s+/).slice(1).map(Number)
    if(line.trim()==='STAGE RELAX'){
     const file=path.join(cwd,'initial.dump')

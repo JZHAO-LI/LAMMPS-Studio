@@ -111,7 +111,7 @@ function parseHelp(help){
  const version=help.match(/Simulator - ([^\r\n]+)/)?.[1]
  if(!version)throw Error('程序未返回可识别的 LAMMPS 版本')
  const tokens=new Set(help.split(/\s+/))
- const features=Object.fromEntries(['zbl','tersoff','ptm/atom','reaxff','qeq/reaxff','reaxff/bonds','stress/atom','zero','eam/alloy','morse'].map(n=>[n,tokens.has(n)]))
+ const features=Object.fromEntries(['zbl','tersoff','ptm/atom','reaxff','qeq/reaxff','reaxff/bonds','stress/atom','zero','eam/alloy','morse','tersoff/gpu','eam/alloy/gpu','morse/gpu'].map(n=>[n,tokens.has(n)]))
  const mpi=/Microsoft MPI/i.test(help)?msmpi:''
  return {version,features,mpi,cores:mpi?logical:1}
 }
@@ -181,7 +181,8 @@ function requireSolver(names=[],cpu=1){
 }
 function capabilities(script){
  const tokens=new Set(script.split(/\s+/))
- return ['zero','zbl','tersoff','ptm/atom','reaxff','qeq/reaxff','reaxff/bonds','stress/atom','eam/alloy','morse'].filter(n=>tokens.has(n))
+ const need=['zero','zbl','tersoff','ptm/atom','reaxff','qeq/reaxff','reaxff/bonds','stress/atom','eam/alloy','morse'].filter(n=>tokens.has(n))
+ return /^suffix gpu\r?$/m.test(script)?[...need,...['tersoff','eam/alloy','morse'].filter(n=>tokens.has(n)).map(n=>n+'/gpu')]:need
 }
 function cli(){
  if(active.ready)return active
