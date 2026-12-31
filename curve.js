@@ -94,7 +94,7 @@ function loadChart(jump){
   try{
    const d=await api('loads',{id})
    if(resultFrame?.id!==id||!panel.isConnected)return
-   points=d.points;cached=id;panel.hidden=false;stats=null;$('meanOn').checked=false
+   points=d.points;cached=id;panel.hidden=false;if($('groove'))$('groove').hidden=true;stats=null;$('meanOn').checked=false
    $('forceGroup').textContent=d.beam?'氩离子合力　':'磨粒合力　'
    $('axes').value=d.indent?'2':'1';$('axes').options[1].disabled=!!d.beam;$('axes').options[2].disabled=d.indent||d.beam;$('axes').onchange()
   }catch(e){warn(e)}

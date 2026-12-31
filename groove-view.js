@@ -38,7 +38,7 @@ function loadGroove(){
   try{
    const d=await api('groove',{id})
    if(resultFrame?.id!==id||!panel.isConnected)return
-   data=d;cached=id;panel.hidden=false;$('grooveReadout').textContent='';warn('');show()
+   data=d;cached=id;panel.hidden=false;$('plot').hidden=true;$('grooveReadout').textContent='';warn('');show()
   }catch(e){warn(e)}
  }
  $('grooveChart').onmousemove=e=>{

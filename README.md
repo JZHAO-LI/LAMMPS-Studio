@@ -26,11 +26,7 @@
 
 尚未与实验或已发表的铜划擦模拟对比，也没有测试大模型的 GPU 加速效果。用于论文前请自行验证。计算方法和参数出处见 [分析说明](分析说明.md)、[势库说明](potentials/扩展说明.md) 和 [第三方数据](THIRD-PARTY.md)。
 
-修改版从源代码启动，需要 Node.js 22 以上和本机 LAMMPS：
-
-~~~powershell
-npm start
-~~~
+修改版从源代码启动，需要 Windows、Node.js 22 以上和本机 LAMMPS。在本页点 **Code → Download ZIP**，解压后双击 `Start-Studio.cmd`，首次使用时在首页的“配置与检测”中选择本机 LAMMPS。
 
 ## 为什么开发 LAMMPS Studio
 
