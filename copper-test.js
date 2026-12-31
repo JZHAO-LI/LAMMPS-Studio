@@ -34,4 +34,7 @@ const fine=sections(flat,cut(30,12,20,5),box,{r:a,layer,step:.25}).fab,coarse=se
 assert(Math.abs(fine-coarse)<.015,fine+' '+coarse)
 assert.equal(contact({shape:'sphere',R:10,depth:2}),6);assert.equal(contact({shape:'sphere',R:5,depth:9}),5)
 assert.equal(contact({shape:'cone',R:10,h:20,depth:4}),2);assert.equal(contact({shape:'block',R:7,depth:1}),7)
+// Both result panels are rebuilt on every visit, so leaving the page has to remove the previous ones
+const leave=require('fs').readFileSync(require('path').join(__dirname,'analysis.js'),'utf8').match(/function leaveResults\(\)\{[\s\S]*?\n\}/)[0]
+for(const id of ['plot','groove'])assert(leave.includes("$('"+id+"')?.remove()"),id)
 console.log('Copper potentials, refusals and groove areas passed.')

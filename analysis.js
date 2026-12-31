@@ -10,7 +10,7 @@ function leaveResults(){
  requestNo++;exportController?.abort();exportEpoch++;clearTimeout(debounce);stopPlaying();resultMode=false;resultFrame=null
  display={color:'element',size:1,visible:'all'}
  document.querySelector('.switch').hidden=false
- $('plot')?.remove();$('moduleBar')?.remove();$('transport')?.remove();$('metrics')?.remove()
+ $('plot')?.remove();$('groove')?.remove();$('moduleBar')?.remove();$('transport')?.remove();$('metrics')?.remove()
 }
 function currentOptions(){
  if($('module').value!=='removal')return researchOptions()
