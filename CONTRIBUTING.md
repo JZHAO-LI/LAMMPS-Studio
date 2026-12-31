@@ -15,6 +15,9 @@ The adapter returns either an answer or one validated proposal. Preview and appr
 | Solver | runtime.js, server.js, legacy.js | Discovery, capability check, explicit choice, environment and launch. Reuse the same registry for frame reconstruction. |
 | Materials | catalog.js, potentials/catalog.json, engine.js | Declare elements, masses, crystal data and potential metadata. Preserve references and validate atom types. |
 | Geometry | crystal.js, geometry.js, domain.js, view.js | Keep rendering, fill regions, layer masks and box dimensions consistent. |
+| Repeats | repeats.js, statistics.js, curve.js | One folder per run. repeat.json holds the group, index and seed. Deviations are taken between runs, never between steps of one run. |
+| Groove | groove.js, groove-view.js | Every length used in the evaluation comes from the lattice or the model. Check changes against the shapes of known area in copper-test.js. |
+| Colours | colormap.js | One table for screen, legend and export. |
 | Analysis | research.js, science.js, mechanics.js, results.js, units.js | Register the field, dimension and raw statistic. Test units and selection invariance before adding export columns. |
 | Languages | language.js, settings.js | Keep original identifiers, option values, file names and logs stable. Add Chinese and English labels and test both languages. |
 | Projects | storage.js, workspace.js | Preserve previous archives, supply defaults for new fields, never take executable paths from projects. |
