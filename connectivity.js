@@ -1,5 +1,7 @@
 // Atom records: x,y,z,element,initial layer,force magnitude,id,selection.
-const limits={BB:1.96,BN:1.97,NN:1.9,BC:2,CN:1.9,BSi:2.45,NSi:2.25,BO:1.9,NO:1.8,BH:1.6,HN:1.45,SiSi:2.85,CSi:2.2,CC:1.9,OSi:2.05,CO:1.8,OO:1.8,HO:1.25,HH:1,CH:1.35,HSi:1.85}
+// CuCu: midpoint of the first and second fcc neighbour distances, (a/√2 + a)/2 with a = 3.615 Å.
+// CCu: distance of the largest attraction in the Cu–C Morse potential, r0 + ln2/α.
+const limits={CuCu:3.09,CCu:2.72,BB:1.96,BN:1.97,NN:1.9,BC:2,CN:1.9,BSi:2.45,NSi:2.25,BO:1.9,NO:1.8,BH:1.6,HN:1.45,SiSi:2.85,CSi:2.2,CC:1.9,OSi:2.05,CO:1.8,OO:1.8,HO:1.25,HH:1,CH:1.35,HSi:1.85}
 function distanceEdges(atoms,options,edge){
  const scale=options.scale??1,cutoff=options.cutoff??0
  if(!Number.isFinite(scale)||scale<.5||scale>2||!Number.isFinite(cutoff)||cutoff<0||cutoff>10)throw Error('请检查距离阈值或倍率')

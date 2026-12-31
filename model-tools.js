@@ -76,7 +76,7 @@ function refreshCatalog(){
  const all=d.potentials.filter(t=>[t.file,t.style,t.note,translateText(t.note||''),t.elements.join(' '),t.elements.includes('H')?'水 water H2O H2O2 过氧化氢 hydrogen peroxide 氧气 oxygen O2':'',t.file==='BNC.tersoff'?'cBN 立方氮化硼':''].join(' ').toLowerCase().replaceAll('₂','2').includes(query))
  const sel=$('potential')
  sel.replaceChildren(new Option('自动匹配','auto'))
- const ok=t=>(!p.argon||t.style==='tersoff')&&t.available&&(!wet||t.style==='reaxff')&&elements.every(e=>t.elements.includes(e))
+ const ok=t=>(!p.argon||t.style==='tersoff')&&t.available&&(!wet||t.style==='reaxff')&&elements.every(e=>t.elements.includes(e))&&!t.rigid?.some(e=>atomsOf(d.solids[p.sub]).includes(e))
  for(const t of d.potentials)if(all.includes(t)||p.potential===t.file){
   const opt=new Option(t.file+(ok(t)?t.manual?' · 试算':'':' · 不匹配'),t.file)
   opt.disabled=!ok(t);opt.title=t.note||t.elements.join('/');sel.add(opt)

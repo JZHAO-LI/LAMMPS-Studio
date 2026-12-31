@@ -6,7 +6,8 @@
     "O": 15.999,
     "H": 1.008,
     "B": 10.81,
-    "N": 14.007
+    "N": 14.007,
+    "Cu": 63.546
   },
   "solids": {
     "Si": {
@@ -38,6 +39,12 @@
       "element": "B",
       "second": "N",
       "lattice": "zincblende",
+      "a": 3.615
+    },
+    "Cu": {
+      "label": "Cu · 单晶铜（实验性）",
+      "element": "Cu",
+      "lattice": "fcc",
       "a": 3.615
     }
   },
@@ -140,6 +147,29 @@
       "style": "reaxff",
       "note": "金刚石 / 水 / 过氧化氢 / 氧气 · 燃烧参数，未经液相界面验证，仅手动试算",
       "manual": true
+    },
+    {
+      "file": "Cu_mishin1.eam.alloy",
+      "style": "eam/alloy",
+      "elements": [
+        "Cu",
+        "C"
+      ],
+      "rigid": [
+        "C"
+      ],
+      "morse": {
+        "pair": [
+          "Cu",
+          "C"
+        ],
+        "D": 0.1063,
+        "alpha": 1.8071,
+        "r0": 2.3386,
+        "cutoff": 6.5,
+        "source": "Shi, Wang & Yang, Nanoscale Res. Lett. 8, 500 (2013), Table 2"
+      },
+      "note": "单晶铜 / 刚性金刚石磨粒 · Cu–Cu EAM Mishin 2001，Cu–C Morse Shi 2013 · 实验性，尚未验证"
     }
   ]
 }

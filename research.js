@@ -4,7 +4,7 @@ const modules={
  displacement:['原子位移',{length:'总位移',dx:'X 分量',dy:'Y 分量',dz:'Z 分量',lateral:'面内位移'}],
  coord:['配位数',{cn:'当前配位数',deltaCN:'配位数变化'}],
  structure:['晶体结构与取向',{phase:'PTM 局部结构',transition:'结构转变',rmsd:'模板 RMSD',a100:'〈100〉取向夹角',a110:'〈110〉取向夹角',a111:'〈111〉取向夹角'}],
- damage:['亚表面损伤',{coordDamage:'四配位偏离',local:'非仿射残差均值',shear:'局部剪切应变'}],
+ damage:['亚表面损伤',{coordDamage:'理想配位偏离',local:'非仿射残差均值',shear:'局部剪切应变'}],
  strain:['应变与非仿射变形',{shear:'剪切应变',vol:'平均正应变',d2:'D²min',local:'D²min / 邻居数',exx:'Eₓₓ',eyy:'Eᵧᵧ',ezz:'Ezz',exy:'Eₓᵧ',exz:'Eₓz',eyz:'Eᵧz'}],
  stress:['原子应力',{mises:'von Mises 应力',pressure:'静水压力（压正）',xx:'σₓₓ',yy:'σᵧᵧ',zz:'σzz',xy:'σₓᵧ',xz:'σₓz',yz:'σᵧz'}],
  thermal:['温度与能量',{temperature:'邻域温度',pe:'原子势能',ke:'原子动能',total:'动能 + 势能'}]
@@ -32,7 +32,7 @@ function researchFields(mode,field,model,frames){
  const num=(k,t,v='',step='any',min='')=>'<label class="row">'+t+'<input id="'+k+'" type="number" value="'+v+'" step="'+step+'" min="'+min+'" placeholder="不限"></label>'
  const toggle=(k,t,checked=false)=>'<label class="toggle minor"><input type="checkbox" id="'+k+'" '+(checked?'checked':'')+'>'+t+'</label>'
  const isCN=mode==='coord'||field==='coordDamage',dam=mode==='damage',ref=['strain','damage','displacement','pile'].includes(mode)||['deltaCN','transition'].includes(field)
- const si=model.sub==='SiC',radius=model.sub==='cBN'?1.97:si?2.2:model.sub==='C'?1.9:2.85
+ const si=model.sub==='SiC',radius=model.sub==='cBN'?1.97:si?2.2:model.sub==='C'?1.9:model.sub==='Cu'?3.09:2.85
  let html=select('field','物理量',modules[mode][1])
  if(ref)html+=num('reference','参考帧（1–'+frames+'）',1,1,1)
  if(isCN)html+=num('radius','近邻半径 / Å',radius,.05,.5)
@@ -49,7 +49,7 @@ function researchFields(mode,field,model,frames){
   if(!isCN)html+=num('damageLimit',field==='shear'?'应变阈值':'残差阈值 / Å²',field==='shear'?.15:.25,.01,0)
   html+=num('skip','排除顶层 / Å',2,.5,0)+num('margin','排除侧缘 / Å',3,.5,0)+num('bin','深度分箱 / Å',2,.5,.1)
  }
- if(mode==='stress')html+=num('volume','原子体积 / Å³',({cBN:3.615**3/8,Si:20.023935,SiC:10.357381,C:5.673,SiO2:15.294237})[model.sub]||'',.01,.001)
+ if(mode==='stress')html+=num('volume','原子体积 / Å³',({cBN:3.615**3/8,Si:20.023935,SiC:10.357381,C:5.673,SiO2:15.294237,Cu:3.615**3/4})[model.sub]||'',.01,.001)
  const category=['phase','transition','cn','deltaCN','flow','pile','coordDamage'].includes(field)
  if(category)html+='<label class="row">筛选类别<select id="pick"><option value="">全部</option></select></label>'
  if(!category||mode==='coord'){
@@ -59,7 +59,7 @@ function researchFields(mode,field,model,frames){
  html+='<details><summary>剖切与色标</summary>'+toggle('slice','启用剖切')+select('sliceAxis','法线方向',{1:'Y · XZ 截面',0:'X · YZ 截面',2:'Z · XY 截面'})+num('center','中心坐标 / Å',model.y)+num('width','切片厚度 / Å',5,.5,.1)
  if(!category)html+=num('lockMin','固定色标下限')+num('lockMax','固定色标上限')
  html+='</details>'
- const note={pile:field==='pile'?'筛选与基底相连、向上移动且高于原表面的原子。按与轨迹中心线的 Y 距离区分两侧。':'按位移绝对值最大的分量判断主流向。箭头从参考位置指向当前原子。',displacement:'按原子 ID 对齐参考帧。正负分量保留方向，未扣除整体漂移。',coord:'球形近邻计数。SiC 建议同时比较异种与同种近邻。半径请按径向分布第一谷校准。',structure:'PTM 只匹配局部几何模板。未匹配包含表面和畸变，不能直接判定非晶或高压相。取向角仅对立方金刚石型计算，取等价晶向的最小夹角。',damage:'只统计原牛顿层内、当前低于原表面的原子。按参考深度分箱。P95 为候选原子的深度分位数，不等同于连续损伤层厚度。',strain:'参考邻域最小二乘拟合形变梯度，输出 Green–Lagrange 应变及非仿射残差。邻居不足或矩阵奇异时排除。',stress:'位形维里应力除以参考原子体积，拉伸为正。表面和相变区体积仅作近似。',thermal:field==='temperature'?'剔除固定原子，扣除局部质心速度，至少 4 个基底原子。显示邻域瞬时动温，建议多帧平均。':'按单原子能量统计。多体势能为求解器的原子分摊值。'}
+ const note={pile:field==='pile'?'筛选与基底相连、向上移动且高于原表面的原子。按与轨迹中心线的 Y 距离区分两侧。':'按位移绝对值最大的分量判断主流向。箭头从参考位置指向当前原子。',displacement:'按原子 ID 对齐参考帧。正负分量保留方向，未扣除整体漂移。',coord:'球形近邻计数。SiC 建议同时比较异种与同种近邻。半径请按径向分布第一谷校准。',structure:'PTM 只匹配局部几何模板。未匹配包含表面和畸变，不能直接判定非晶或高压相。取向角仅对基底自身的立方结构计算，取等价晶向的最小夹角。',damage:'只统计原牛顿层内、当前低于原表面的原子。按参考深度分箱。P95 为候选原子的深度分位数，不等同于连续损伤层厚度。',strain:'参考邻域最小二乘拟合形变梯度，输出 Green–Lagrange 应变及非仿射残差。邻居不足或矩阵奇异时排除。',stress:'位形维里应力除以参考原子体积，拉伸为正。表面和相变区体积仅作近似。',thermal:field==='temperature'?'剔除固定原子，扣除局部质心速度，至少 4 个基底原子。显示邻域瞬时动温，建议多帧平均。':'按单原子能量统计。多体势能为求解器的原子分摊值。'}
  return html+'<p class="note">'+note[mode]+'</p>'
 }
 function researchOptions(){

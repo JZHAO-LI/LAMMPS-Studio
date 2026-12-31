@@ -48,7 +48,7 @@ html[lang=en] #help{font-size:11px}
 @media(max-width:1260px){html[lang=en] #projectCaption{display:none}}
 @media(max-height:700px){.startCard .welcome{min-height:435px}.startChoices{padding-block:20px}.welcome h1{margin-top:25px}#recent{max-height:100px}}
 body[data-style=dark]{--line:#344a62;--blue:#75b3ff;color-scheme:dark;background:#142235;color:#e0eaf8}
-body[data-style=dark] :is(aside,article,footer,.toolbar,#summary,#transport,dialog,.startChoices,#plot,#moduleBar,.modalBody){background:#17283c;color:#e0eaf8}
+body[data-style=dark] :is(aside,article,footer,.toolbar,#summary,#transport,dialog,.startChoices,#plot,#groove,#moduleBar,.modalBody){background:#17283c;color:#e0eaf8}
 body[data-style=dark] #startPage{background:radial-gradient(ellipse at top,#203957,#0d192a)}
 body[data-style=dark] :is(input,select,.solverModes button,pre,code){background:#0f2034;border-color:#39506a;color:#e1edff}
 body[data-style=dark] :is(button:hover,.on,button[aria-pressed=true],.solverRow:has(:checked),.solverCard,.diagnostics,.aboutBox,.note,#unitPanel,.switch,.filterGroup,.quantities div,#boxLabel){background:#223d5b;color:#daebff;border-color:#41648e}
@@ -59,7 +59,7 @@ body[data-style=dark] :is(#msg,.danger,#probeNote,#solverSummary.failed){color:#
 body[data-style=dark] #solverSummary:not(.failed){color:#8ce0c8}
 body[data-style=dark] :is(#probeNote.verified,#state){color:#95e3c5}
 body[data-style=dark] .secondary{background:#223d5b;border-color:#41648e}
-body[data-style=dark] #chart{background:#f9fcff}
+body[data-style=dark] :is(#chart,#grooveChart){background:#f9fcff}
 body[data-style=dark] #stage:not(.dim) :is(#label,#help,#legend){color:#374c66}
 body[data-style=dark] .notice{background:#4b3420;color:#ffdaa8}
 [hidden]{display:none!important}

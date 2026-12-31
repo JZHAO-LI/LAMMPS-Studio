@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
 let p,cloud,showBox=false,showAtoms=false,angle=.52,elev=.46,zoom=1,panX=0,panY=0,drag
-const colors={Ar:'#9a49df',B:'#d38b39',N:'#6f55ae',Si:'#5085cb',C:'#243e58',H:'#b0c4de',O:'#da5946'}
+const colors={Cu:'#c8752d',Ar:'#9a49df',B:'#d38b39',N:'#6f55ae',Si:'#5085cb',C:'#243e58',H:'#b0c4de',O:'#da5946'}
 let resultMode=false,resultFrame=null,display={color:'element',size:1,visible:'all'}
 const layerNames=['环境','固定层','恒温层','牛顿层','磨粒'],layerColors=['#914bcd','#475976','#d58738','#328f9d','#2162cd']
 function draw(output={}){
@@ -103,7 +103,7 @@ function draw(output={}){
    const substrate=l>0&&l<4
    ctx.globalAlpha=paint?(selected?paint.alpha:l===4?paint.toolAlpha:substrate&&(display.active||paint.custom||paint.baseAlpha!==22)?paint.baseAlpha:display.active?22:100)/100:1
    if(!ctx.globalAlpha)continue
-   let r=Math.max(.7,k*display.size*({Si:1.04,C:.69,O:.62,H:.37}[e]||.9))
+   let r=Math.max(.7,k*display.size*({Cu:1.28,Si:1.04,C:.69,O:.62,H:.37}[e]||.9))
    ctx.beginPath();ctx.arc(i,j,r,0,7);ctx.fillStyle=selected?(!resultMode?'#de2c3b':display.scientific?painted(value,data.stats):display.split&&value===2?paint.loose:display.highlight):paint?.custom&&substrate?paint.base:paint?.toolCustom&&l===4?paint.tool:(display.color==='layer'?layerColors[l]:display.color==='force'?StudioColors.at(f/max):colors[e])||'#6888ad';ctx.fill();ctx.strokeStyle='#ffffff77';ctx.lineWidth=.55;ctx.stroke()
    if(r>3){ctx.beginPath();ctx.arc(i-r*.3,j-r*.32,r*.25,0,7);ctx.fillStyle='#ffffff70';ctx.fill()}
   }
@@ -115,7 +115,7 @@ function draw(output={}){
    ctx.textAlign='left';ctx.lineJoin='round'
    const ids=new Set(marked)
    for(const [i,j,,e,,,id] of atoms)if(ids.has(id)){
-    const r=Math.max(6,k*display.size*({Si:1.04,C:.69,O:.62,H:.37}[e]||.9)+3)
+    const r=Math.max(6,k*display.size*({Cu:1.28,Si:1.04,C:.69,O:.62,H:.37}[e]||.9)+3)
     ctx.beginPath();ctx.arc(i,j,r,0,Math.PI*2)
     ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()
     ctx.strokeStyle='#bc273c';ctx.lineWidth=2;ctx.stroke()

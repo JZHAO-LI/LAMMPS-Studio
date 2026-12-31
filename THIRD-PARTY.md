@@ -10,5 +10,7 @@ Node.js is included with its LICENSE and README.md under runtime/node. Windows a
 
 ## Material data
 
-The nine redistributed potential data files come from the LAMMPS distribution. Preserve the file headers, citations, potentials/README.txt and potentials/LICENSE.txt. Check individual files for applicable terms and suitability for the chosen materials. The original researcher's local reaxff.si_o_h has not been cleared for redistribution. The packager omits the file and keeps a catalog entry as an installation point. Do not redistribute private simulation folders, which may contain copies of user-provided parameter files.
+Cu_mishin1.eam.alloy is the copy in the Potentials folder of the LAMMPS 30 Sep 2026 Windows package, unchanged (Y. Mishin et al., Phys. Rev. B 63, 224106 (2001), contributed by G. Ziegenhain). The copper–carbon Morse parameters in potentials/catalog.json (D 0.1063 eV, α 1.8071 1/Å, r0 2.3386 Å, cut-off 6.5 Å) are taken from Table 2 of J. Shi, Y. Wang and X. Yang, Nanoscale Research Letters 8, 500 (2013), https://doi.org/10.1186/1556-276X-8-500, an open-access article under CC BY 2.0.
+
+The ten redistributed potential data files come from the LAMMPS distribution. Preserve the file headers, citations, potentials/README.txt and potentials/LICENSE.txt. Check individual files for applicable terms and suitability for the chosen materials. The original researcher's local reaxff.si_o_h has not been cleared for redistribution. The packager omits the file and keeps a catalog entry as an installation point. Do not redistribute private simulation folders, which may contain copies of user-provided parameter files.
 

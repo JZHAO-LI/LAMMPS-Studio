@@ -7,13 +7,16 @@ function readCatalog(){
   if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(k)||!element(d.element)||d.second!=null&&!element(d.second)||!['fcc','bcc','sc','diamond','silica','zincblende'].includes(d.lattice)||!Number.isFinite(d.a)||d.a<1||d.a>100||typeof d.label!=='string'||/[<>&"]/.test(d.label))throw Error('请检查晶体定义 '+k)
  }
  for(const d of data.potentials){
-  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(d.file)||['project.json','in.scratch','log.lammps','screen.txt','water.mol','oxygen.mol','peroxide.mol','initial.dump','final.dump','initial.data','final.data','scratch.lammpstrj','bonds.reaxff','final.reaxff'].includes(d.file.toLowerCase())||!['tersoff','reaxff'].includes(d.style)||!d.elements.every(element))throw Error('势函数目录配置无效')
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(d.file)||['project.json','in.scratch','log.lammps','screen.txt','water.mol','oxygen.mol','peroxide.mol','initial.dump','final.dump','initial.data','final.data','scratch.lammpstrj','bonds.reaxff','final.reaxff'].includes(d.file.toLowerCase())||!['tersoff','reaxff','eam/alloy'].includes(d.style)||!d.elements.every(element))throw Error('势函数目录配置无效')
+  if(d.rigid&&!d.rigid.every(e=>d.elements.includes(e))||d.style==='eam/alloy'&&d.rigid?.length&&!d.morse)throw Error('势函数目录配置无效')
+  if(d.morse&&(d.style!=='eam/alloy'||!d.morse.pair?.every(e=>d.elements.includes(e))||!['D','alpha','r0','cutoff'].every(k=>Number.isFinite(d.morse[k])&&d.morse[k]>0)))throw Error('势函数目录配置无效')
   d.available=fs.existsSync(path.join(folder,d.file))
  }
  return data
 }
-function match(catalog,types,wet,file){
- const list=catalog.potentials.filter(d=>(!wet||d.style==='reaxff')&&types.every(e=>d.elements.includes(e)))
+// Elements listed as rigid have no potential of their own and may only appear in the abrasive, whose motion is prescribed.
+function match(catalog,types,wet,file,mobile=types){
+ const list=catalog.potentials.filter(d=>(!wet||d.style==='reaxff')&&types.every(e=>d.elements.includes(e))&&!d.rigid?.some(e=>mobile.includes(e)))
  return file==='auto'?list.find(d=>!d.manual&&d.available)||list.find(d=>!d.manual):list.find(d=>d.file===file)
 }
 module.exports={folder,readCatalog,match}

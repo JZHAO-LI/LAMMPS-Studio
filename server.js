@@ -87,7 +87,7 @@ const server=http.createServer(async(req,res)=>{
    return res.end(bytes)
   }
   if(url==='/health'&&req.method==='GET')return send({service:'LAMMPS Studio',version:runtime.publicInfo().versionStudio})
-  if(['/','/ui.js','/view.js','/colormap.js','/style.css','/geometry.js','/model-tools.js','/workspace.js','/publication.js','/crystal.js','/domain.js','/analysis.js','/research.js','/units.js','/unit-panel.js','/start.js','/settings.js','/language.js','/settings.css','/curve.js','/assistant.js','/assistant.css'].includes(url))return send(fs.readFileSync(path.join(__dirname,url==='/'?'index.html':url)),200,url==='/'?'text/html':url.endsWith('js')?'text/javascript':'text/css')
+  if(['/','/ui.js','/view.js','/colormap.js','/style.css','/geometry.js','/model-tools.js','/workspace.js','/publication.js','/crystal.js','/domain.js','/analysis.js','/research.js','/units.js','/unit-panel.js','/start.js','/settings.js','/language.js','/settings.css','/curve.js','/groove-view.js','/assistant.js','/assistant.css'].includes(url))return send(fs.readFileSync(path.join(__dirname,url==='/'?'index.html':url)),200,url==='/'?'text/html':url.endsWith('js')?'text/javascript':'text/css')
   if(req.method==='POST'&&req.headers['content-type']==='application/octet-stream'&&url.startsWith('/media/')){
    const [,,id,kind]=url.split('/')
    if(locked.has(id))throw Error('此任务正在保存')
@@ -142,6 +142,7 @@ const server=http.createServer(async(req,res)=>{
   }
   if(url==='/history')return send(history(home))
   if(url==='/repeats')return send(require('./repeats').members(home,p.id))
+  if(url==='/groove')return send(require('./groove').grooveStats(home,p))
   if(url==='/loadStats')return send(await require('./statistics').loadStats(home,p))
   if(url==='/loads')return send(await require('./loads').readLoads(home,p))
   if(url==='/atomCSV')return send(await frame(home,p,true))

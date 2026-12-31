@@ -131,7 +131,7 @@ async function results(){
   $('summary').innerHTML=pairs.map(([t,v])=>'<div><small>'+t+'</small><b>'+v.toLocaleString()+'</b></div>').join('')
   updatePaint()
   if(scientific)researchStats(d,opt)
-  $('plot')?.paint()
+  $('plot')?.paint();$('groove')?.paint()
   warn('');draw()
  }
  async function loadFrame(index){
@@ -209,7 +209,7 @@ async function results(){
  }
  $('exportView').onclick=()=>exportPanel(halt,loadFrame)
  function halt(){clearTimeout(debounce);stopPlaying();requestNo++}
- loadChart(index=>{halt();loadFrame(index)})
+ loadChart(index=>{halt();loadFrame(index)});loadGroove()
  const audit=$('audit'),note=$('auditNote')
  audit.onclick=async()=>{
   if(auditController&&!auditController.signal.aborted){auditController.abort();return}

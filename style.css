@@ -82,8 +82,9 @@ details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}summar
 #plot button{font-size:12px;padding:5px}
 #forceReadout{font-size:11px}
 #meanRow{justify-content:flex-start;gap:14px;font-size:12px}#meanWindow input{width:84px;padding:3px 5px}
-#meanTable{max-height:150px;overflow:auto;font-size:12px}#meanTable table{border-collapse:collapse;width:100%}
-#meanTable :is(th,td){padding:2px 8px;text-align:right;border-bottom:1px solid var(--line);font-weight:400;font-variant-numeric:tabular-nums}#meanTable tr:last-child td{font-weight:600}#meanTable p{margin:4px 0}
+#groove{padding:2px 15px 5px;border-top:1px solid var(--line);background:#fafcff}#groove .row{margin:3px 0}#groove button{font-size:12px;padding:5px}#grooveChart{width:100%;height:clamp(85px,14vh,165px);cursor:crosshair}
+:is(#meanTable,#grooveTable){max-height:150px;overflow:auto;font-size:12px}:is(#meanTable,#grooveTable) table{border-collapse:collapse;width:100%}
+:is(#meanTable,#grooveTable) :is(th,td){padding:2px 8px;text-align:right;border-bottom:1px solid var(--line);font-weight:400;font-variant-numeric:tabular-nums}:is(#meanTable,#grooveTable) tr:last-child td{font-weight:600}:is(#meanTable,#grooveTable) p{margin:4px 0}
 #fields #research .row{flex-wrap:nowrap}
 @media(max-height:740px){.analysis #summary{display:none}.analysis #stage{min-height:95px}}
 @media(max-width:1250px){#moduleUnit{display:none}#plot .row{gap:3px;flex-wrap:wrap}}

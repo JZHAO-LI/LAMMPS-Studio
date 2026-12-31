@@ -51,7 +51,7 @@ function unitLabels(){
  }
  if($('rangeTitle'))$('rangeTitle').textContent='范围 / '+unitName(main)
  if($('heightUnit'))$('heightUnit').textContent=units.label('length')
- if($('distanceHelp'))$('distanceHelp').textContent='试算阈值 '+[['Si–Si',2.85],['Si–C',2.2],['Si–O',2.05],['C–C',1.9]].map(([t,n])=>t+' '+units.fmt('length',n)).join('、')+' '+units.label('length')+'。统一距离优先，近邻不代表化学键。'
+ if($('distanceHelp'))$('distanceHelp').textContent='试算阈值 '+[['Si–Si',2.85],['Si–C',2.2],['Si–O',2.05],['C–C',1.9],['Cu–Cu',3.09]].map(([t,n])=>t+' '+units.fmt('length',n)).join('、')+' '+units.label('length')+'。统一距离优先，近邻不代表化学键。'
  if($('field')){
   const mode=$('module').value
   for(const o of $('field').options){

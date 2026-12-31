@@ -25,6 +25,17 @@ function lattice(d,region,group,types){
  let oxygen=silica?basis.slice(8).map((_,i)=>' basis '+(i+9)+' '+(types.indexOf('O')+1)).join(''):''
  return 'lattice '+lat+'\ncreate_atoms '+(types.indexOf(d.element)+1)+' region '+region+oxygen+' group '+group+' units box'
 }
+// Embedded-atom metal with a rigid abrasive. Forces between abrasive atoms cannot affect the motion and are left out.
+function metalPairs(pot,types){
+ const metal=types.filter(e=>!pot.rigid?.includes(e)),tool=types.filter(e=>pot.rigid?.includes(e))
+ if(!tool.length)return ['pair_style eam/alloy','pair_coeff * * '+pot.file+' '+types.join(' ')]
+ const m=pot.morse,id=e=>types.indexOf(e)+1,pair=(a,b)=>[a,b].sort((x,y)=>x-y).join(' ')
+ return ['# '+m.pair.join('-')+' Morse: '+m.source,
+  'pair_style hybrid eam/alloy morse '+m.cutoff,
+  'pair_coeff * * eam/alloy '+pot.file+' '+types.map(e=>metal.includes(e)?e:'NULL').join(' '),
+  ...metal.flatMap(a=>tool.map(b=>'pair_coeff '+pair(id(a),id(b))+' morse '+[m.D,m.alpha,m.r0].join(' '))),
+  ...tool.flatMap((a,i)=>tool.slice(i).map(b=>'pair_coeff '+pair(id(a),id(b))+' none'))]
+}
 function normalize(input){
  const p={...defaults,...input}
  if(input.fixed==null&&input.bath==null){p.fixed=+(p.H*.15).toFixed(6);p.bath=+(p.H*.2).toFixed(6)}
@@ -75,7 +86,7 @@ function build(input,preview=false){
  const wet=p.water+p.oxygen+p.peroxide>0
  check(p.water+p.oxygen+p.peroxide<=5000,'当前最多插入 5000 个分子')
  const types=[...new Set([...(beam?[sub]:[sub,tip]).flatMap(k=>atomsOf(solids[k])),...(wet?['O']:[]),...(p.water||p.peroxide?['H']:[])])]
- const pot=match(beam?{...catalog,potentials:catalog.potentials.filter(d=>d.style==='tersoff')}:catalog,types,wet,p.potential)
+ const pot=match(beam?{...catalog,potentials:catalog.potentials.filter(d=>d.style==='tersoff')}:catalog,types,wet,p.potential,atomsOf(solids[sub]))
  const nuclearZ={B:5,C:6,N:7,O:8,Si:14,Ar:18}
  const ionSpeed=beam?Math.sqrt(2*p.ionEnergy*1.602176634e-19/(catalog.mass.Ar*1.66053906660e-27))*.01:0 // Å/ps
  if(beam){
@@ -142,7 +153,7 @@ function build(input,preview=false){
   'pair_style hybrid tersoff zbl 2.0 3.0',
   'pair_coeff * * tersoff '+name+' '+types.slice(0,-1).join(' ')+' NULL',
   ...types.map((e,i)=>'pair_coeff '+(i+1)+' '+types.length+' zbl '+nuclearZ[e]+' 18')
- ]:['pair_style '+(reactive?'reaxff NULL safezone 2.0 mincap 100':'tersoff'),'pair_coeff * * '+name+' '+types.join(' ')]),
+ ]:pot.style==='eam/alloy'?metalPairs(pot,types):['pair_style '+(reactive?'reaxff NULL safezone 2.0 mincap 100':'tersoff'),'pair_coeff * * '+name+' '+types.join(' ')]),
  reactive?'fix charge all qeq/reaxff 1 0.0 10.0 1e-6 reaxff':'',
  'neighbor 2.0 bin','neigh_modify every 1 delay 0 check yes',
  'velocity fixed set 0 0 0','fix lock fixed setforce 0 0 0',

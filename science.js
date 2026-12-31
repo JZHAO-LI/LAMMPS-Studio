@@ -3,7 +3,10 @@ const {fit,neighbors,axisAngle,temperature,mechanical,diff}=require('./mechanics
 const {reconstruct}=require('./legacy')
 const substrate=a=>a[4]>=1&&a[4]<=3
 const {localTop}=require('./crystal')
-const defaults={cBN:3.615**3/8,Si:5.431**3/8,SiC:4.3596**3/8,C:3.567**3/8,SiO2:7.16**3/24}
+const {readCatalog}=require('./catalog')
+// Neighbours of a perfect site and the matching PTM structure. Everything that is not a plain cubic metal is tetrahedral.
+const perfect=sub=>({fcc:[12,1],bcc:[8,3]})[readCatalog().solids[sub]?.lattice]||[4,6]
+const defaults={cBN:3.615**3/8,Si:5.431**3/8,SiC:4.3596**3/8,C:3.567**3/8,SiO2:7.16**3/24,Cu:3.615**3/4}
 function type(a,limit){
  if(!a.fields||!(a.fields[12]<=limit))return 0
  return Math.max(0,a.fields[11]||0)
@@ -24,6 +27,7 @@ async function measure(data,reference,model,opt,source,dir,isolated){
  const now=new Map(sub.map(a=>[a[6],a])),old=new Map(base.map(a=>[a[6],a]))
  if(sub.length!==base.length||base.some(a=>!now.has(a[6])))throw Error('参考帧原子 ID 不匹配')
  const r=opt.radius,vol=opt.volume||defaults[model.sub]
+ const [ideal,cubic]=perfect(model.sub)
  const damage=mode==='damage',kinematics=mode==='strain'||damage&&field!=='coordDamage'
  const neighborhood=mode==='coord'||damage||field==='temperature'?neighbors(opt.allNeighbors&&mode==='coord'?data.atoms:sub,r):null
  const original=kinematics||damage||field==='deltaCN'?neighbors(field==='deltaCN'&&opt.allNeighbors?reference.atoms:base,r):null
@@ -61,7 +65,7 @@ async function measure(data,reference,model,opt,source,dir,isolated){
    if(field==='phase')v=t
    else if(field==='transition')v=10*type(b,opt.rmsd)+t
    else if(field==='rmsd')v=a.fields?.[12]
-   else if(t===6)v=axisAngle(a.fields.slice(14,18),field,opt.axis)
+   else if(t===cubic)v=axisAngle(a.fields.slice(14,18),field,opt.axis)
   }else if(mode==='strain')v=fit(a,b,original(b),now)?.[field]
   else if(damage){
    const depth=localTop(model,b[0])-b[2],margin=opt.margin
@@ -69,9 +73,9 @@ async function measure(data,reference,model,opt,source,dir,isolated){
    if(l!==3||edge<margin||depth<opt.skip||z>localTop(model,a[0]))continue
    const near=original(b)
    if(field==='coordDamage'){
-    if(near.length!==4)continue
+    if(near.length!==ideal)continue
     v=neighborhood(a).length
-    pass=v!==4
+    pass=v!==ideal
    }else{
     v=fit(a,b,near,now)?.[field]
     pass=v>=opt.damageLimit
